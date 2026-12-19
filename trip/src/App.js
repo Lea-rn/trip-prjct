@@ -23,6 +23,8 @@ function Logo() {
   return <h1> 🌴 Far Away 👜 </h1>;
 }
 
+//// crud ... (create , read , update , delete)
+
 function Form() {
   /// ==> to control an element ::
   //// 1- make state
@@ -30,16 +32,32 @@ function Form() {
   /// 3-  onChange event ...
 
   const [description, setDescription] = useState("");
+  const [quantity, setQuantity] = useState(1);
 
   function handleSubmit(e) {
     e.preventDefault();
-    console.log("test");
+
+    if (!description) return;
+
+    const newItem = {
+      description: description,
+      quantity: quantity,
+      packed: false,
+      id: Date.now(),
+    };
+    setDescription("");
+    setQuantity(1);
+
+    console.log(newItem);
   }
 
   return (
     <form className="add-form" onSubmit={handleSubmit}>
       <h3>what do you need for your 😍 trip ? </h3>
-      <select>
+      <select
+        value={quantity}
+        onChange={(e) => setQuantity(Number(e.target.value))}
+      >
         {Array.from({ length: 20 }, (_, i) => i + 1).map((num) => (
           <option value={num} key={num}>
             {num}
