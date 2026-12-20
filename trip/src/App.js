@@ -2,18 +2,31 @@
 
 import { useState } from "react";
 
-const initialItems = [
-  { id: 1, description: "Passports", quantity: 2, packed: false },
-  { id: 2, description: "Socks", quantity: 12, packed: true },
-  { id: 3, description: "charger", quantity: 1, packed: false },
-];
-
 export default function App() {
+  const [items, setItems] = useState([]);
+  function handleAddItems(item) {
+    setItems((cur) => [...cur, item]);
+  }
+
+  function handleRemoveItem(id) {
+    setItems((cur) => cur.filter((ele) => ele.id !== id));
+  }
+
+  function handleToggleItems(id) {
+    setItems((cur) =>
+      cur.map((ele) => (ele.id === id ? { ...ele, packed: true } : ele)),
+    );
+  }
+
   return (
     <div className="App">
       <Logo />
-      <Form />
-      <PackingList />
+      <Form onAddItems={handleAddItems} />
+      <PackingList
+        items={items}
+        onRemoveItem={handleRemoveItem}
+        onToggleItems={handleToggleItems}
+      />
       <Stats />
     </div>
   );
@@ -23,14 +36,7 @@ function Logo() {
   return <h1> 🌴 Far Away 👜 </h1>;
 }
 
-//// crud ... (create , read , update , delete)
-
-function Form() {
-  /// ==> to control an element ::
-  //// 1- make state
-  /// 2- make the value of input the same as value of state ..
-  /// 3-  onChange event ...
-
+function Form({ onAddItems }) {
   const [description, setDescription] = useState("");
   const [quantity, setQuantity] = useState(1);
 
@@ -40,11 +46,12 @@ function Form() {
     if (!description) return;
 
     const newItem = {
-      description: description,
-      quantity: quantity,
+      description,
+      quantity,
       packed: false,
       id: Date.now(),
     };
+    onAddItems(newItem);
     setDescription("");
     setQuantity(1);
 
@@ -77,25 +84,35 @@ function Form() {
   );
 }
 
-function PackingList() {
+function PackingList({ items, onRemoveItem, onToggleItems }) {
   return (
     <div className="list">
       <ul>
-        {initialItems.map((obj) => (
-          <Item obj={obj} key={obj.id} />
+        {items.map((obj) => (
+          <Item
+            obj={obj}
+            key={obj.id}
+            onRemoveItem={onRemoveItem}
+            onToggleItems={onToggleItems}
+          />
         ))}
       </ul>
     </div>
   );
 }
 
-function Item({ obj }) {
+function Item({ obj, onRemoveItem, onToggleItems }) {
   return (
     <li>
+      <input
+        type="checkbox"
+        value={obj.packed} //// derived state
+        onChange={() => onToggleItems(obj.id)}
+      />
       <span style={obj.packed ? { textDecoration: "line-through" } : {}}>
         {obj.quantity} {obj.description}
       </span>
-      <button>❌</button>
+      <button onClick={() => onRemoveItem(obj.id)}>❌</button>
     </li>
   );
 }
