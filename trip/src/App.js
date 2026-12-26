@@ -14,7 +14,7 @@ export default function App() {
 
   function handleToggleItems(id) {
     setItems((cur) =>
-      cur.map((ele) => (ele.id === id ? { ...ele, packed: true } : ele)),
+      cur.map((ele) => (ele.id === id ? { ...ele, packed: !ele.packed } : ele)),
     );
   }
 
